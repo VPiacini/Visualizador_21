@@ -7,6 +7,7 @@ from flask import Blueprint, abort, jsonify, render_template, request, send_from
 from models.games.game import Game, History
 from models.games.registry import LIVRO, get_game, list_games
 from models.move import build_history
+from models.notation import parse_text
 from models.piece import Piece
 from models.play import play, start
 from models.replay import replay
@@ -81,9 +82,14 @@ def api_sample(game_id: str):
 def api_replay():
     request.max_content_length = MAX_UPLOAD
     try:
-        body = request.get_json(silent=True)
+        if request.mimetype == "text/plain":
+            body = parse_text(request.get_data(as_text=True), request.args.get("game"))
+        else:
+            body = request.get_json(silent=True)
     except RequestEntityTooLarge:
         return jsonify(error="arquivo maior que 1 MB"), 413
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
     if not isinstance(body, dict):
         return jsonify(error="o arquivo precisa ser um JSON com game e moves"), 400
     game = get_game(body.get("game"))
