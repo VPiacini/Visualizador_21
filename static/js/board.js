@@ -345,7 +345,8 @@ function showGame(game, from) {
   live = null;
   boardEl.classList.remove("playing");
   modeSwitchEl.hidden = !game.playable;
-  document.getElementById("btn-sample").href = `/api/games/${gameId}/exemplo.json`;
+  document.getElementById("dl-sample-txt").href = `/api/games/${gameId}/exemplo.txt`;
+  document.getElementById("dl-sample-json").href = `/api/games/${gameId}/exemplo.json`;
 
   nameEl.textContent = currentGame.name;
   subtitleEl.textContent = currentGame.subtitle;
@@ -475,7 +476,35 @@ document.getElementById("btn-view").addEventListener("click", async () => {
   }
 });
 
-document.getElementById("btn-template").addEventListener("click", () => {
+const downloadBtn = document.getElementById("btn-download");
+const downloadOptions = document.getElementById("download-options");
+
+function setDownloadMenu(open) {
+  downloadOptions.hidden = !open;
+  downloadBtn.setAttribute("aria-expanded", String(open));
+  if (open) downloadOptions.querySelector("[role=menuitem]").focus();
+}
+
+downloadBtn.addEventListener("click", () => setDownloadMenu(downloadOptions.hidden));
+downloadOptions.addEventListener("click", () => setDownloadMenu(false));
+document.addEventListener("click", (e) => {
+  if (!downloadOptions.hidden && !e.target.closest("#download-menu")) setDownloadMenu(false);
+});
+document.getElementById("download-menu").addEventListener("keydown", (e) => {
+  if (downloadOptions.hidden) return;
+  const items = [...downloadOptions.querySelectorAll("[role=menuitem]")];
+  const i = items.indexOf(document.activeElement);
+  if (e.key === "Escape") {
+    setDownloadMenu(false);
+    downloadBtn.focus();
+  } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const step = e.key === "ArrowDown" ? 1 : -1;
+    items[(i + step + items.length) % items.length].focus();
+  }
+});
+
+document.getElementById("dl-template").addEventListener("click", () => {
   const template = [
     `jogo: ${currentGame.id}`,
     "# Um lance por linha, com as casas em ordem (ex.: d4).",

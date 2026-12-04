@@ -1,13 +1,14 @@
 """Rotas Flask: página do visualizador e API JSON (partidas, replay e modo Jogar)."""
+import json
 from dataclasses import replace
 
 from werkzeug.exceptions import RequestEntityTooLarge
-from flask import Blueprint, abort, jsonify, render_template, request, send_from_directory
+from flask import Blueprint, Response, abort, jsonify, render_template, request, send_from_directory
 
 from models.games.game import Game, History
 from models.games.registry import LIVRO, get_game, list_games
 from models.move import build_history
-from models.notation import parse_text
+from models.notation import parse_text, to_text
 from models.piece import Piece
 from models.play import play, start
 from models.replay import replay
@@ -75,6 +76,18 @@ def api_sample(game_id: str):
     return send_from_directory(
         LIVRO, f"{game_id}.json", as_attachment=True,
         download_name=f"{game_id}-exemplo.json", mimetype="application/json",
+    )
+
+
+@bp.route("/api/games/<game_id>/exemplo.txt")
+def api_sample_text(game_id: str):
+    """A mesma partida do livro, em texto."""
+    if get_game(game_id) is None:
+        abort(404)
+    moves = json.loads((LIVRO / f"{game_id}.json").read_text(encoding="utf8"))["moves"]
+    return Response(
+        to_text(game_id, moves), mimetype="text/plain",
+        headers={"Content-Disposition": f'attachment; filename="{game_id}-exemplo.txt"'},
     )
 
 

@@ -23,8 +23,14 @@
         <span>Jogar</span>
       </label>
       <button id="btn-load" class="pill-btn view-only">Carregar partida</button>
-      <a id="btn-sample" class="pill-btn view-only" download>Baixar exemplo</a>
-      <button id="btn-template" class="pill-btn view-only">Baixar modelo</button>
+      <div id="download-menu" class="view-only">
+        <button id="btn-download" class="pill-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="download-options">Baixar exemplo &#9662;</button>
+        <div id="download-options" role="menu" hidden>
+          <a id="dl-sample-txt" role="menuitem" download>Partida do livro (.txt)</a>
+          <a id="dl-sample-json" role="menuitem" download>Partida do livro (.json)</a>
+          <button id="dl-template" role="menuitem">Modelo em branco (.txt)</button>
+        </div>
+      </div>
     </header>
 
     <dialog id="load-dialog" aria-labelledby="load-title">

@@ -25,3 +25,14 @@ def parse_text(text: str, default_game: str | None = None) -> dict:
     if not moves:
         raise ValueError("nenhum lance no texto")
     return {"game": game, "moves": moves}
+
+
+def to_text(game_id: str, moves: list[dict]) -> str:
+    """Inverso de parse_text: cabeçalho `jogo:` e um lance por linha."""
+    lines = [f"jogo: {game_id}"]
+    for m in moves:
+        line = " ".join(m["path"])
+        if comment := " ".join(m.get("comment", "").split()):
+            line += f"  # {comment}"
+        lines.append(line)
+    return "\r\n".join(lines) + "\r\n"

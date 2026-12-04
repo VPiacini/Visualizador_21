@@ -147,6 +147,8 @@ Jogada sem `actions` = passar a vez. Os construtores `move()`, `place()`,
 | `GET /` | página do visualizador |
 | `GET /api/games` | lista `[{id, name, subtitle}]` |
 | `GET /api/games/<id>` | jogo completo: `id`, `name`, `subtitle`, `objective`, `playerGoal`, `playable`, `moves` (cada uma com `player`, `comment`, `status`, `actions` e `path`) e `history` (posição inicial + posição após cada jogada); 404 se o id não existir |
+| `GET /api/games/<id>/exemplo.json` | partida do livro como arquivo, no formato aceito por Carregar partida |
+| `GET /api/games/<id>/exemplo.txt` | a mesma partida, em texto |
 | `GET /api/games/<id>/start` | estado inicial do modo Jogar: `pieces`, `player`, `history`, `plays` (caminhos legais); 404 se o jogo não for jogável |
 | `POST /api/games/<id>/play` | recebe `{pieces, player, history, path}` e devolve o próximo estado (`pieces`, `player`, `history`, `status`, `over`, `actions`, `plays`); 400 para lance ou estado inválido |
 | `POST /api/replay` | recebe `{game, moves: [{path, comment?}]}` em JSON, ou a partida em `text/plain` (`?game=<id>` se faltar a linha `jogo:`), e devolve a partida como `GET /api/games/<id>`; 400 com `error` se um lance for ilegal |
@@ -194,7 +196,8 @@ Cada lance é a sequência de casas, separadas por espaço, `-`, `x` ou `→`: 1
 = colocar, 2 = mover (origem e destino), mais = flecha ou saltos em cadeia. O
 texto depois de `#` é o comentário; numeração no começo da linha (`1.`) é
 ignorada. A linha `jogo:` usa os ids de `/api/games`; sem ela vale o jogo aberto.
-**Baixar modelo** gera um `.txt` do jogo aberto.
+**Baixar exemplo** abre um menu com a partida do livro em `.txt` ou `.json` e
+um modelo em branco em `.txt`, todos do jogo aberto.
 
 Em JSON, o formato é o mesmo de `partidas/livro/` (veja
 [`partidas/modelo.json`](partidas/modelo.json)): `game` e a lista `moves`, com
